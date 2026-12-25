@@ -9,6 +9,8 @@ function atualizarPredicao() {
     regressor.predict((err, camInput) => {
         if (err) {
             console.log('Error: ' + err);
+            // Sem resposta da rede, mantém o último comando (senão a nave vira NaN e some)
+            return;
         }
         predicaoAtual = camInput;
     });

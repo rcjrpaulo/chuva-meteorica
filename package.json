@@ -1,0 +1,14 @@
+{
+  "name": "chuva-meteorica",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Só para os testes: o jogo roda direto no navegador, sem instalar nada.",
+  "scripts": {
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  }
+}

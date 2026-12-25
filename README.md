@@ -16,7 +16,74 @@ python3 -m http.server 8000
 ```
 
 Abra `http://localhost:8000`, permita a câmera, grave alguns exemplos de cada movimento, clique em
-treinar e jogue.
+"Começar" e jogue.
+
+## Regras
+
+O jogo tem três estados (`gameState`, em `SetupDoJogo.js`): treino (0), partida (1) e fim de
+jogo (2).
+
+### Treino
+
+- A tela tem 640 por 480 e mostra a imagem da câmera espelhada (`treinarRede`).
+- Cada clique em "Mover para a esquerda", "Sem movimento" ou "Mover para a direita" grava 10
+  exemplos da imagem da câmera com o valor -1, 0 ou 1 (`setup`).
+- "Começar" mostra "Carregando... Por favor, aguarde" e treina a rede. Quando o treino acaba, os
+  botões somem e a partida começa.
+- Sem nenhum exemplo gravado o treino não anda e o aviso de espera fica na tela (o erro só aparece
+  no console do navegador). É só gravar os exemplos e clicar em "Começar" de novo.
+
+### Partida
+
+- Começa com o placar em zero, a nave parada no meio, um meteoro acima da tela e 100 estrelas
+  (`mudaEstado`).
+- A cada 200 milissegundos o jogo pergunta à rede para que lado ir (`atualizarPredicao`). A
+  resposta é um número: perto de -1 é esquerda, perto de 0 é parado, perto de 1 é direita. Se a
+  rede der erro, continua valendo a última resposta.
+- **Nave** (`Nave`, em `Objetos.js`): a cada quadro ganha velocidade igual à resposta vezes 5 e
+  perde um quarto por atrito. Anda no máximo 8 pontos por quadro e não sai da tela: para a 50
+  pontos de cada borda.
+- **Meteoro** (`Meteoro`): nasce acima da tela com tamanho de 50 a 120, desce de 1 a 3 pontos por
+  quadro e anda até 3 para um dos lados. Quando bate numa parede lateral, volta.
+- **Pontos**: o meteoro que some inteiro por baixo da tela vale 1 ponto e volta para cima com novo
+  tamanho, lugar e velocidade. O placar e a maior pontuação aparecem acima da tela. A maior
+  pontuação vale enquanto a página estiver aberta; ao recarregar, volta a zero.
+- **Batida** (`colidiu`): acontece quando a distância entre o centro da nave e o do meteoro, ao
+  quadrado, é menor que (metade da nave)² + (metade do meteoro)². Na prática os dois precisam se
+  sobrepor um pouco: encostar de leve não conta. Bateu, acabou a partida (`gameLoop`, em
+  `Jogo.js`).
+- **Dificuldade**:
+  - A partir do 10º desvio, a velocidade máxima do meteoro que volta passa a ser 3 mais um décimo
+    do placar (4 com 10 pontos, 6 com 30), para baixo e para a direita. Para a esquerda o máximo
+    continua 3.
+  - Entra um meteoro a mais a cada 3600 quadros (cerca de 1 minuto, contando desde que a página
+    abriu) e, fora isso, cada quadro tem 1 chance em 10 mil de trazer mais um (`gameLoop`).
+
+### Fim de jogo
+
+- Aparece "VOCÊ PERDEU" no meio da tela. As estrelas continuam caindo; a nave e os meteoros ficam
+  parados (`gameOver`, em `FimDeJogo.js`).
+- A barra de espaço começa outra partida, sem passar pelo treino: placar em zero, nave no meio e
+  um meteoro só. A maior pontuação continua guardada (`keyPressed`).
+- Outras teclas não fazem nada, e a barra de espaço só vale no fim de jogo.
+
+## Como testar
+
+Precisa do Node 24.
+
+```bash
+npm install
+npm test
+```
+
+Os testes ficam em `testes/` e usam Vitest e jsdom. Eles abrem o `index.html`, carregam os cinco
+arquivos do jogo na mesma ordem do navegador e trocam o p5 e o ml5 por versões de mentira
+(`testes/apoio/`), para não depender de câmera nem de internet.
+
+O comando também mede a cobertura dos cinco arquivos do jogo e falha se ela ficar abaixo de 99%
+(hoje está em 100%). O relatório fica em `coverage/index.html`.
+
+O `package.json` existe só para os testes. Para jogar não precisa instalar nada.
 
 ## Como foi feito
 
