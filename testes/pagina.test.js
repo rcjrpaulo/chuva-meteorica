@@ -19,4 +19,10 @@ describe('Página (index.html)', () => {
       'jogo/FimDeJogo.js',
     ]);
   });
+
+  it('declara o idioma, para o leitor de tela falar em português', () => {
+    const jogo = abrirJogo();
+
+    expect(jogo.document.documentElement.lang).toBe('pt-BR');
+  });
 });
