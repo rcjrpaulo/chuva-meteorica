@@ -189,6 +189,18 @@ describe('Dificuldade: meteoros a mais', () => {
     expect(jogo.ler('meteoros.length')).toBe(3);
   });
 
+  it('antes de completar 3600 quadros não entra nenhum, nem nos múltiplos menores', () => {
+    const jogo = abrirNaPartida();
+    pararMeteoro(jogo.ler('meteoros[0]'));
+
+    for (const quadro of [36, 360, 900, 1800, 2400]) {
+      jogo.window.frameCount = quadro - 1;
+      jogo.quadro();
+    }
+
+    expect(jogo.ler('meteoros.length')).toBe(1);
+  });
+
   it('fora isso, cada quadro tem 1 chance em 10 mil de trazer um meteoro novo', () => {
     const jogo = abrirNaPartida();
     pararMeteoro(jogo.ler('meteoros[0]'));
