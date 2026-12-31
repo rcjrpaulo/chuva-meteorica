@@ -4,17 +4,17 @@
 import { vi } from 'vitest';
 
 export function criarMl5Falso() {
-    const regressor = {
-        addImage: vi.fn(),
-        train: vi.fn(),
-        predict: vi.fn(),
-    };
-    const extrator = {
-        regression: vi.fn(() => regressor),
-    };
-    const ml5 = {
-        featureExtractor: vi.fn(() => extrator),
-    };
+  const regressor = {
+    addImage: vi.fn(),
+    train: vi.fn(),
+    predict: vi.fn(),
+  };
+  const extrator = {
+    regression: vi.fn(() => regressor),
+  };
+  const ml5 = {
+    featureExtractor: vi.fn(() => extrator),
+  };
 
-    return { ml5, extrator, regressor };
+  return { ml5, extrator, regressor };
 }

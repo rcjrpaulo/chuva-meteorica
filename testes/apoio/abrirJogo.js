@@ -20,139 +20,139 @@ const PASTAS_DE_BIBLIOTECAS = ['js/', 'bootstrap4/'];
 // É esse endereço que faz a cobertura ser contada no arquivo do jogo.
 const compilados = new Map();
 function compilar(arquivo) {
-    if (!compilados.has(arquivo)) {
-        const caminho = path.join(RAIZ, arquivo);
-        const codigo = fs.readFileSync(caminho, 'utf8');
-        compilados.set(arquivo, new vm.Script(codigo, { filename: pathToFileURL(caminho).href }));
-    }
-    return compilados.get(arquivo);
+  if (!compilados.has(arquivo)) {
+    const caminho = path.join(RAIZ, arquivo);
+    const codigo = fs.readFileSync(caminho, 'utf8');
+    compilados.set(arquivo, new vm.Script(codigo, { filename: pathToFileURL(caminho).href }));
+  }
+  return compilados.get(arquivo);
 }
 
 export function abrirJogo() {
-    const mensagensDoConsole = [];
-    const consoleDaPagina = new VirtualConsole();
-    consoleDaPagina.on('log', (...partes) => mensagensDoConsole.push(partes.length === 1 ? partes[0] : partes));
+  const mensagensDoConsole = [];
+  const consoleDaPagina = new VirtualConsole();
+  consoleDaPagina.on('log', (...partes) => mensagensDoConsole.push(partes.length === 1 ? partes[0] : partes));
 
-    const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-    const dom = new JSDOM(html, {
-        url: 'http://localhost:8000/',
-        runScripts: 'outside-only',
-        virtualConsole: consoleDaPagina,
-    });
-    const { window } = dom;
-    const { document } = window;
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const dom = new JSDOM(html, {
+    url: 'http://localhost:8000/',
+    runScripts: 'outside-only',
+    virtualConsole: consoleDaPagina,
+  });
+  const { window } = dom;
+  const { document } = window;
 
-    const p5 = instalarP5Falso(window);
-    const { ml5, extrator, regressor } = criarMl5Falso();
-    window.ml5 = ml5;
-    window.setInterval = vi.fn();
+  const p5 = instalarP5Falso(window);
+  const { ml5, extrator, regressor } = criarMl5Falso();
+  window.ml5 = ml5;
+  window.setInterval = vi.fn();
 
-    const scripts = [...document.querySelectorAll('script[src]')].map((script) => script.getAttribute('src'));
-    const scriptsDoJogo = scripts.filter((src) => !PASTAS_DE_BIBLIOTECAS.some((pasta) => src.startsWith(pasta)));
+  const scripts = [...document.querySelectorAll('script[src]')].map(script => script.getAttribute('src'));
+  const scriptsDoJogo = scripts.filter(src => !PASTAS_DE_BIBLIOTECAS.some(pasta => src.startsWith(pasta)));
 
-    const pagina = dom.getInternalVMContext();
-    for (const arquivo of scriptsDoJogo) {
-        compilar(arquivo).runInContext(pagina);
-    }
+  const pagina = dom.getInternalVMContext();
+  for (const arquivo of scriptsDoJogo) {
+    compilar(arquivo).runInContext(pagina);
+  }
 
-    const jogo = {
-        window,
-        document,
-        scripts,
-        scriptsDoJogo,
-        mensagensDoConsole,
-        desenhos: p5.desenhos,
-        sorteio: p5.sorteio,
-        camera: p5.camera,
-        ml5,
-        extrator,
-        regressor,
+  const jogo = {
+    window,
+    document,
+    scripts,
+    scriptsDoJogo,
+    mensagensDoConsole,
+    desenhos: p5.desenhos,
+    sorteio: p5.sorteio,
+    camera: p5.camera,
+    ml5,
+    extrator,
+    regressor,
 
-        // Lê uma variável ou conta da página, como no console do navegador: ler('nave.position').
-        ler(codigo) {
-            return vm.runInContext(codigo, pagina);
-        },
+    // Lê uma variável ou conta da página, como no console do navegador: ler('nave.position').
+    ler(codigo) {
+      return vm.runInContext(codigo, pagina);
+    },
 
-        // Troca o valor de uma variável da página: definir('predicaoAtual', 1).
-        definir(nome, valor) {
-            vm.runInContext(`(valor) => { ${nome} = valor; }`, pagina)(valor);
-        },
+    // Troca o valor de uma variável da página: definir('predicaoAtual', 1).
+    definir(nome, valor) {
+      vm.runInContext(`(valor) => { ${nome} = valor; }`, pagina)(valor);
+    },
 
-        info() {
-            return document.querySelector('#info').innerHTML;
-        },
+    info() {
+      return document.querySelector('#info').innerHTML;
+    },
 
-        estaVisivel(seletor) {
-            return document.querySelector(seletor).style.display !== 'none';
-        },
+    estaVisivel(seletor) {
+      return document.querySelector(seletor).style.display !== 'none';
+    },
 
-        botao(texto) {
-            const achado = [...document.querySelectorAll('button')].find((botao) => botao.textContent === texto);
-            if (!achado) {
-                throw new Error(`Botão "${texto}" não existe na página`);
-            }
-            return achado;
-        },
+    botao(texto) {
+      const achado = [...document.querySelectorAll('button')].find(botao => botao.textContent === texto);
+      if (!achado) {
+        throw new Error(`Botão "${texto}" não existe na página`);
+      }
+      return achado;
+    },
 
-        clicar(texto) {
-            jogo.botao(texto).click();
-        },
+    clicar(texto) {
+      jogo.botao(texto).click();
+    },
 
-        // O p5 chama setup() uma vez quando a página carrega.
-        setup() {
-            window.setup();
-        },
+    // O p5 chama setup() uma vez quando a página carrega.
+    setup() {
+      window.setup();
+    },
 
-        // O p5 soma 1 em frameCount e chama draw() a cada quadro.
-        quadro() {
-            window.frameCount += 1;
-            window.draw();
-        },
+    // O p5 soma 1 em frameCount e chama draw() a cada quadro.
+    quadro() {
+      window.frameCount += 1;
+      window.draw();
+    },
 
-        quadros(quantidade) {
-            for (let i = 0; i < quantidade; i++) {
-                jogo.quadro();
-            }
-        },
+    quadros(quantidade) {
+      for (let i = 0; i < quantidade; i++) {
+        jogo.quadro();
+      }
+    },
 
-        // O p5 guarda a tecla em `key` e chama keyPressed().
-        apertar(tecla) {
-            window.key = tecla;
-            window.keyPressed();
-        },
+    // O p5 guarda a tecla em `key` e chama keyPressed().
+    apertar(tecla) {
+      window.key = tecla;
+      window.keyPressed();
+    },
 
-        // A rede neural avisa o andamento do treino: uma perda por lote e null quando termina.
-        avisarTreino(perda) {
-            regressor.train.mock.lastCall[0](perda);
-        },
+    // A rede neural avisa o andamento do treino: uma perda por lote e null quando termina.
+    avisarTreino(perda) {
+      regressor.train.mock.lastCall[0](perda);
+    },
 
-        // O setInterval de mentira não roda sozinho: o teste "passa" os 200 ms chamando isto.
-        passarIntervalo() {
-            for (const [funcao] of window.setInterval.mock.calls) {
-                funcao();
-            }
-        },
+    // O setInterval de mentira não roda sozinho: o teste "passa" os 200 ms chamando isto.
+    passarIntervalo() {
+      for (const [funcao] of window.setInterval.mock.calls) {
+        funcao();
+      }
+    },
 
-        // A rede neural responde a última pergunta de predição.
-        responderPredicao(erro, valor) {
-            regressor.predict.mock.lastCall[0](erro, valor);
-        },
-    };
+    // A rede neural responde a última pergunta de predição.
+    responderPredicao(erro, valor) {
+      regressor.predict.mock.lastCall[0](erro, valor);
+    },
+  };
 
-    return jogo;
+  return jogo;
 }
 
 // Página carregada e setup() já chamado: tela de treino.
 export function abrirNoTreino() {
-    const jogo = abrirJogo();
-    jogo.setup();
-    return jogo;
+  const jogo = abrirJogo();
+  jogo.setup();
+  return jogo;
 }
 
 // Treino terminado: partida começando.
 export function abrirNaPartida() {
-    const jogo = abrirNoTreino();
-    jogo.clicar('Começar');
-    jogo.avisarTreino(null);
-    return jogo;
+  const jogo = abrirNoTreino();
+  jogo.clicar('Começar');
+  jogo.avisarTreino(null);
+  return jogo;
 }
