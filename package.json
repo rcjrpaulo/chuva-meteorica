@@ -2,13 +2,36 @@
   "name": "chuva-meteorica",
   "version": "1.0.0",
   "private": true,
-  "description": "Só para os testes: o jogo roda direto no navegador, sem instalar nada.",
+  "description": "Só para os testes e as ferramentas: o jogo roda direto no navegador, sem instalar nada.",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "vitest run --coverage"
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --coverage",
+    "coverage": "npm test"
+  },
+  "lint-staged": {
+    "*.{js,mjs}": [
+      "eslint --fix --max-warnings 0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,css,html,yml}": "prettier --write"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
     "jsdom": "^31.3.0",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
     "vitest": "^5.1.2"
   }
 }

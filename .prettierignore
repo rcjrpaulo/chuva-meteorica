@@ -1,0 +1,11 @@
+# Bibliotecas de terceiros, nas versões originais
+/js/
+/bootstrap4/
+
+# Gerados e instalados
+/coverage/
+/node_modules/
+/package-lock.json
+
+# Textos são formatados à mão
+*.md
