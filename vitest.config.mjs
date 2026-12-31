@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Só os cinco arquivos do jogo. As bibliotecas de js/ e bootstrap4/ ficam de fora.
-      include: ['SetupDoJogo.js', 'InteligenciaArtificialDoJogo.js', 'Objetos.js', 'Jogo.js', 'FimDeJogo.js'],
+      include: ['jogo/*.js'],
       // A tabela mostra os cinco arquivos mesmo quando todos estão em 100%.
       reporter: [['text', { skipFull: false }], 'html'],
       reportsDirectory: 'coverage',

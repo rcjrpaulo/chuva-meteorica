@@ -12,11 +12,11 @@ describe('Página (index.html)', () => {
       'js/p5.min.js',
       'js/p5.dom.min.js',
       'js/ml5.min.js',
-      'SetupDoJogo.js',
-      'InteligenciaArtificialDoJogo.js',
-      'Objetos.js',
-      'Jogo.js',
-      'FimDeJogo.js',
+      'jogo/SetupDoJogo.js',
+      'jogo/InteligenciaArtificialDoJogo.js',
+      'jogo/Objetos.js',
+      'jogo/Jogo.js',
+      'jogo/FimDeJogo.js',
     ]);
   });
 });
