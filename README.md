@@ -1,5 +1,7 @@
 # Chuva Meteórica
 
+**Jogue no site: [rcjrpaulo.github.io/chuva-meteorica](https://rcjrpaulo.github.io/chuva-meteorica/)**
+
 Jogo de navegador controlado pela webcam, feito em 2019 como trabalho de faculdade por
 Estevão Simões e Paulo Cardoso.
 
@@ -9,17 +11,18 @@ câmera.
 
 ## Telas
 
-Prints do jogo rodando localmente. A imagem verde é a câmera de teste do navegador, no lugar da webcam.
+Prints do site no ar. Clique para abrir. A imagem verde é a câmera de teste do navegador, no lugar da webcam.
 
-<img src="docs/prints/jogo3.png" alt="Nave desviando de um meteoro" width="800">
+<a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/prints/jogo3.png" alt="Nave desviando de um meteoro" width="800"></a>
 
 | Treino |
 | --- |
-| <img src="docs/prints/treino.png" alt="Tela de treino, com a imagem da câmera e os botões de movimento" height="300"> |
+| <a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/prints/treino.png" alt="Tela de treino, com a imagem da câmera e os botões de movimento" height="300"></a> |
 
 ## Como jogar
 
-O navegador só libera a câmera em `localhost` ou em HTTPS, então sirva a pasta:
+Abra o [site](https://rcjrpaulo.github.io/chuva-meteorica/) ou rode no seu computador. O navegador só libera a câmera em `localhost` ou em
+HTTPS, então sirva a pasta:
 
 ```bash
 python3 -m http.server 8000
