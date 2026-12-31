@@ -1,5 +1,7 @@
 # Chuva Meteórica
 
+[![CI](https://github.com/rcjrpaulo/chuva-meteorica/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/chuva-meteorica/actions/workflows/ci.yml)
+
 **Jogue no site: [rcjrpaulo.github.io/chuva-meteorica](https://rcjrpaulo.github.io/chuva-meteorica/)**
 
 Jogo de navegador controlado pela webcam, feito em 2019 como trabalho de faculdade por
@@ -8,6 +10,15 @@ Estevão Simões e Paulo Cardoso.
 Você ensina o jogo com a sua própria imagem: grava exemplos de "mover para a esquerda", "não mover"
 e "mover para a direita", treina, e depois desvia a nave dos meteoros mexendo o corpo na frente da
 câmera.
+
+## Destaques técnicos
+
+- **A rede é treinada no navegador de quem joga.** O MobileNet já treinado extrai as características da imagem e uma
+  regressão aprende, com os seus exemplos, um número entre esquerda (-1) e direita (1). Nenhuma imagem sai do
+  computador.
+- **Sem build e sem instalação:** HTML, CSS e scripts comuns, servidos direto da branch principal pelo GitHub Pages.
+- **Testes do jogo inteiro sem câmera nem internet:** os scripts reais rodam numa página simulada, com p5 e ml5 de
+  mentira, e o sorteio é controlado. Dá para conferir placar, batida, atrito e dificuldade quadro a quadro.
 
 ## Telas
 
@@ -33,14 +44,14 @@ Abra `http://localhost:8000`, permita a câmera, grave alguns exemplos de cada m
 
 ## Regras
 
-O jogo tem três estados (`gameState`, em `SetupDoJogo.js`): treino (0), partida (1) e fim de
+O jogo tem três estados (`gameState`, em `jogo/SetupDoJogo.js`): treino (0), partida (1) e fim de
 jogo (2).
 
 ### Treino
 
 - A tela tem 640 por 480 e mostra a imagem da câmera espelhada (`treinarRede`).
 - Cada clique em "Mover para a esquerda", "Sem movimento" ou "Mover para a direita" grava 10
-  exemplos da imagem da câmera com o valor -1, 0 ou 1 (`setup`).
+  exemplos da imagem da câmera com o valor -1, 0 ou 1 (`criarBotaoDeExemplos`).
 - "Começar" mostra "Carregando... Por favor, aguarde" e treina a rede. Quando o treino acaba, os
   botões somem e a partida começa.
 - Sem nenhum exemplo gravado o treino não anda e o aviso de espera fica na tela (o erro só aparece
@@ -53,7 +64,7 @@ jogo (2).
 - A cada 200 milissegundos o jogo pergunta à rede para que lado ir (`atualizarPredicao`). A
   resposta é um número: perto de -1 é esquerda, perto de 0 é parado, perto de 1 é direita. Se a
   rede der erro, continua valendo a última resposta.
-- **Nave** (`Nave`, em `Objetos.js`): a cada quadro ganha velocidade igual à resposta vezes 5 e
+- **Nave** (`Nave`, em `jogo/Objetos.js`): a cada quadro ganha velocidade igual à resposta vezes 5 e
   perde um quarto por atrito. Anda no máximo 8 pontos por quadro e não sai da tela: para a 50
   pontos de cada borda.
 - **Meteoro** (`Meteoro`): nasce acima da tela com tamanho de 50 a 120, desce de 1 a 3 pontos por
@@ -64,7 +75,7 @@ jogo (2).
 - **Batida** (`colidiu`): acontece quando a distância entre o centro da nave e o do meteoro, ao
   quadrado, é menor que (metade da nave)² + (metade do meteoro)². Na prática os dois precisam se
   sobrepor um pouco: encostar de leve não conta. Bateu, acabou a partida (`gameLoop`, em
-  `Jogo.js`).
+  `jogo/Jogo.js`).
 - **Dificuldade**:
   - A partir do 10º desvio, a velocidade máxima do meteoro que volta passa a ser 3 mais um décimo
     do placar (4 com 10 pontos, 6 com 30), para baixo e para a direita. Para a esquerda o máximo
@@ -75,28 +86,30 @@ jogo (2).
 ### Fim de jogo
 
 - Aparece "VOCÊ PERDEU" no meio da tela. As estrelas continuam caindo; a nave e os meteoros ficam
-  parados (`gameOver`, em `FimDeJogo.js`).
+  parados (`gameOver`, em `jogo/FimDeJogo.js`).
 - A barra de espaço começa outra partida, sem passar pelo treino: placar em zero, nave no meio e
   um meteoro só. A maior pontuação continua guardada (`keyPressed`).
 - Outras teclas não fazem nada, e a barra de espaço só vale no fim de jogo.
 
-## Como testar
+## Desenvolvimento
 
-Precisa do Node 24.
+Precisa do Node 22 ou mais novo.
 
 ```bash
 npm install
-npm test
+npm test               # testes e cobertura
+npm run lint           # ESLint (lint:fix conserta o que der)
+npm run format:check   # Prettier (format aplica)
 ```
 
 Os testes ficam em `testes/` e usam Vitest e jsdom. Eles abrem o `index.html`, carregam os cinco
 arquivos do jogo na mesma ordem do navegador e trocam o p5 e o ml5 por versões de mentira
 (`testes/apoio/`), para não depender de câmera nem de internet.
 
-O comando também mede a cobertura dos cinco arquivos do jogo e falha se ela ficar abaixo de 99%
-(hoje está em 100%). O relatório fica em `coverage/index.html`.
+O comando também mede a cobertura dos cinco arquivos do jogo e falha se ela ficar abaixo de 99%. O relatório fica em `coverage/index.html`.
 
-O `package.json` existe só para os testes. Para jogar não precisa instalar nada.
+O `package.json` existe só para os testes e as ferramentas. Para jogar não precisa instalar nada. A organização do
+código, as regras do repositório e os guias para agentes de IA estão no [AGENTS.md](AGENTS.md).
 
 ## Como foi feito
 
