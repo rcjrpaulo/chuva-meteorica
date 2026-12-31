@@ -7,6 +7,16 @@ Você ensina o jogo com a sua própria imagem: grava exemplos de "mover para a e
 e "mover para a direita", treina, e depois desvia a nave dos meteoros mexendo o corpo na frente da
 câmera.
 
+## Telas
+
+Prints do jogo rodando localmente. A imagem verde é a câmera de teste do navegador, no lugar da webcam.
+
+<img src="docs/prints/jogo3.png" alt="Nave desviando de um meteoro" width="800">
+
+| Treino |
+| --- |
+| <img src="docs/prints/treino.png" alt="Tela de treino, com a imagem da câmera e os botões de movimento" height="300"> |
+
 ## Como jogar
 
 O navegador só libera a câmera em `localhost` ou em HTTPS, então sirva a pasta:
