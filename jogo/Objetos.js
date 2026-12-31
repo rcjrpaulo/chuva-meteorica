@@ -33,6 +33,10 @@ class Nave {
 
 class Meteoro {
   constructor() {
+    this.nascer();
+  }
+
+  nascer() {
     this.size = random(50, 120);
     this.position = createVector(random(this.size / 2, width - this.size / 2), -this.size);
     this.velocity = createVector(random(-3, 3), random(1, 3));
@@ -51,24 +55,22 @@ class Meteoro {
       this.velocity.x *= -1;
     }
     if (this.position.y > height + this.size) {
-      numDesvios += 1;
-      if (numDesvios > maiorPontuacao) {
-        maiorPontuacao = numDesvios;
-      }
-      select('#info').html(numDesvios + ' meteoros desviados. Maior pontuação: ' + maiorPontuacao);
-
-      this.size = random(50, 120);
-      this.position = createVector(random(this.size / 2, width - this.size / 2), -this.size);
-      let velocidadeX = random(-3, 3);
-      let velocidadeY = random(1, 3);
+      this.contarDesvio();
+      this.nascer();
       // Aqui incrementa a velocidade máxima final do meteoro conforme vai passando por meteoros
       if (numDesvios > 9) {
-        let valorDinamicoVelocidadeMeteoro = 3 + numDesvios / 10;
-        velocidadeX = random(-3, valorDinamicoVelocidadeMeteoro);
-        velocidadeY = random(1, valorDinamicoVelocidadeMeteoro);
+        const velocidadeMaxima = 3 + numDesvios / 10;
+        this.velocity = createVector(random(-3, velocidadeMaxima), random(1, velocidadeMaxima));
       }
-      this.velocity = createVector(velocidadeX, velocidadeY);
     }
+  }
+
+  contarDesvio() {
+    numDesvios += 1;
+    if (numDesvios > maiorPontuacao) {
+      maiorPontuacao = numDesvios;
+    }
+    select('#info').html(numDesvios + ' meteoros desviados. Maior pontuação: ' + maiorPontuacao);
   }
 
   colidiu(nave) {
@@ -106,4 +108,11 @@ function criarEstrelas() {
   for (let i = 0; i < 100; i++) {
     estrelas.push(new Estrela());
   }
+}
+
+function desenharEstrelas() {
+  estrelas.forEach(estrela => {
+    estrela.exibir();
+    estrela.atualizar();
+  });
 }

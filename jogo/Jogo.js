@@ -1,11 +1,7 @@
 function gameLoop() {
   background(0);
 
-  // Desenha e atualiza estrelas
-  estrelas.forEach(estrela => {
-    estrela.exibir();
-    estrela.atualizar();
-  });
+  desenharEstrelas();
 
   // Desenha e atualiza nave
   nave.exibir();

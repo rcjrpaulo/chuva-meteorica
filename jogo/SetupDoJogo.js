@@ -1,3 +1,6 @@
+// Estes `let` são do jogo inteiro: os outros arquivos leem e mudam os valores.
+/* exported predicaoAtual, maiorPontuacao */
+
 // variável game state: Treinando 0, No jogo 1, Fim do jogo 2
 let gameState = 0;
 
@@ -5,9 +8,6 @@ let gameState = 0;
 let video;
 let regressor;
 let predicaoAtual = 0;
-
-// Botões
-let botaoPraEsquerda, botaoNaoMover, botaoPraDireita, botaoTreino;
 
 // Variáveis do jogo
 let numDesvios;
@@ -35,30 +35,26 @@ function setup() {
   });
 
   // Botões
-  const buttonDiv = select('#buttons');
+  criarBotaoDeExemplos('Mover para a esquerda', -1);
+  criarBotaoDeExemplos('Sem movimento', 0);
+  criarBotaoDeExemplos('Mover para a direita', 1);
+  criarBotaoDeTreino();
 
-  botaoPraEsquerda = createButton('Mover para a esquerda');
-  botaoPraEsquerda.addClass('btn btn-primary');
-  botaoPraEsquerda.parent(buttonDiv);
-  botaoPraEsquerda.mouseClicked(() => {
-    for (var i = 0; i < 10; i++) regressor.addImage(-1);
+  mudaEstado(0);
+}
+
+// Cada clique grava 10 exemplos da imagem da câmera com o valor do movimento.
+function criarBotaoDeExemplos(texto, valor) {
+  const botao = createButton(texto);
+  botao.addClass('btn btn-primary');
+  botao.parent(select('#buttons'));
+  botao.mouseClicked(() => {
+    for (let i = 0; i < 10; i++) regressor.addImage(valor);
   });
+}
 
-  botaoNaoMover = createButton('Sem movimento');
-  botaoNaoMover.addClass('btn btn-primary');
-  botaoNaoMover.parent(buttonDiv);
-  botaoNaoMover.mouseClicked(() => {
-    for (var i = 0; i < 10; i++) regressor.addImage(0);
-  });
-
-  botaoPraDireita = createButton('Mover para a direita');
-  botaoPraDireita.addClass('btn btn-primary');
-  botaoPraDireita.parent(buttonDiv);
-  botaoPraDireita.mouseClicked(() => {
-    for (var i = 0; i < 10; i++) regressor.addImage(1);
-  });
-
-  botaoTreino = createButton('Começar');
+function criarBotaoDeTreino() {
+  const botaoTreino = createButton('Começar');
   botaoTreino.addClass('btn btn-primary');
   select('#train').child(botaoTreino);
   botaoTreino.mouseClicked(() => {
@@ -72,8 +68,6 @@ function setup() {
       console.log(loss);
     });
   });
-
-  mudaEstado(0);
 }
 
 function keyPressed() {
@@ -98,7 +92,7 @@ function mudaEstado(state) {
   gameState = state;
 
   if (state === 0) {
-    var labelInformacao =
+    const labelInformacao =
       'Fique na posição desejada em frente a camêra e clique no comando que quer que seja' + ' usado para tal posição.';
 
     select('#info').html(labelInformacao);
