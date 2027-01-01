@@ -93,7 +93,7 @@ function changeState(state) {
 
   if (state === 0) {
     const infoLabel =
-      'Fique na posição desejada em frente a camêra e clique no comando que quer que seja' + ' usado para tal posição.';
+      'Fique na posição desejada em frente à câmera e clique no comando que quer que seja' + ' usado para tal posição.';
 
     select('#info').html(infoLabel);
     select('#buttons').show();
