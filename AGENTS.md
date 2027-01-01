@@ -13,7 +13,7 @@ It is live at https://rcjrpaulo.github.io/chuva-meteorica/.
 
 ## Language
 
-Code, comments, tests, documentation and commits are in English. Text that the player reads on the page stays in Portuguese.
+Code, comments, tests, technical documentation and commits are in English; `README.md` is in Portuguese. Text that the player reads on the page stays in Portuguese.
 
 ## Absolute constraints
 

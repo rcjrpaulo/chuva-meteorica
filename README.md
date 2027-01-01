@@ -2,121 +2,121 @@
 
 [![CI](https://github.com/rcjrpaulo/chuva-meteorica/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/chuva-meteorica/actions/workflows/ci.yml)
 
-**Play it on the site: [rcjrpaulo.github.io/chuva-meteorica](https://rcjrpaulo.github.io/chuva-meteorica/)**
+**Jogue no site: [rcjrpaulo.github.io/chuva-meteorica](https://rcjrpaulo.github.io/chuva-meteorica/)**
 
-Browser game controlled by the webcam, made in 2019 as a college assignment by
-Estevão Simões and Paulo Cardoso. The name means "meteor shower" and the page is in Brazilian Portuguese.
+Jogo de navegador controlado pela webcam, feito em 2019 como trabalho de faculdade por
+Estevão Simões e Paulo Cardoso.
 
-You teach the game with your own image: you record examples of "move to the left", "do not move"
-and "move to the right", train it, and then dodge the meteors with the ship by moving your body in front of the
-camera.
+Você ensina o jogo com a sua própria imagem: grava exemplos de "mover para a esquerda", "não mover"
+e "mover para a direita", treina, e depois desvia a nave dos meteoros mexendo o corpo na frente da
+câmera.
 
-## Technical highlights
+## Destaques técnicos
 
-- **The network is trained in the browser of whoever plays.** The pre-trained MobileNet extracts the features of the image and a
-  regression learns, from your examples, a number between left (-1) and right (1). No image leaves the
-  computer.
-- **No build and no installation:** plain HTML, CSS and scripts, served straight from the main branch by GitHub Pages.
-- **Tests of the whole game without a camera or internet:** the real scripts run in a simulated page, with a fake p5 and a
-  fake ml5, and randomness is controlled. Score, crash, friction and difficulty can be checked frame by frame.
+- **A rede é treinada no navegador de quem joga.** O MobileNet já treinado extrai as características da imagem e uma
+  regressão aprende, com os seus exemplos, um número entre esquerda (-1) e direita (1). Nenhuma imagem sai do
+  computador.
+- **Sem build e sem instalação:** HTML, CSS e scripts comuns, servidos direto da branch principal pelo GitHub Pages.
+- **Testes do jogo inteiro sem câmera nem internet:** os scripts reais rodam numa página simulada, com p5 e ml5 de
+  mentira, e o sorteio é controlado. Dá para conferir placar, batida, atrito e dificuldade quadro a quadro.
 
-## Screens
+## Telas
 
-Screenshots of the live site. Click to open it. The green image is the test camera of the browser, in place of the webcam.
+Prints do site no ar. Clique para abrir. A imagem verde é a câmera de teste do navegador, no lugar da webcam.
 
-<a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/screenshots/game.png" alt="Ship dodging a meteor" width="800"></a>
+<a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/screenshots/game.png" alt="Nave desviando de um meteoro" width="800"></a>
 
-| Training |
+| Treino |
 | --- |
-| <a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/screenshots/training.png" alt="Training screen, with the camera image and the movement buttons" height="300"></a> |
+| <a href="https://rcjrpaulo.github.io/chuva-meteorica/"><img src="docs/screenshots/training.png" alt="Tela de treino, com a imagem da câmera e os botões de movimento" height="300"></a> |
 
-## How to play
+## Como jogar
 
-Open the [site](https://rcjrpaulo.github.io/chuva-meteorica/) or run it on your computer. The browser only allows the camera on `localhost` or over
-HTTPS, so serve the folder:
+Abra o [site](https://rcjrpaulo.github.io/chuva-meteorica/) ou rode no seu computador. O navegador só libera a câmera em `localhost` ou em
+HTTPS, então sirva a pasta:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`, allow the camera, record some examples of each movement, click
-"Começar" (start) and play.
+Abra `http://localhost:8000`, permita a câmera, grave alguns exemplos de cada movimento, clique em
+"Começar" e jogue.
 
-## Rules
+## Regras
 
-The game has three states (`gameState`, in `game/GameSetup.js`): training (0), match (1) and game
-over (2).
+O jogo tem três estados (`gameState`, em `game/GameSetup.js`): treino (0), partida (1) e fim de
+jogo (2).
 
-### Training
+### Treino
 
-- The screen is 640 by 480 and shows the mirrored camera image (`trainNetwork`).
-- Each click on "Mover para a esquerda" (move left), "Sem movimento" (no movement) or "Mover para a direita" (move right)
-  records 10 examples of the camera image with the value -1, 0 or 1 (`createExamplesButton`).
-- "Começar" shows "Carregando... Por favor, aguarde" (loading, please wait) and trains the network. When the training ends, the
-  buttons disappear and the match starts.
-- Without any recorded example the training does not move on and the waiting notice stays on the screen (the error only shows
-  in the browser console). Just record the examples and click "Começar" again.
+- A tela tem 640 por 480 e mostra a imagem da câmera espelhada (`trainNetwork`).
+- Cada clique em "Mover para a esquerda", "Sem movimento" ou "Mover para a direita" grava 10
+  exemplos da imagem da câmera com o valor -1, 0 ou 1 (`createExamplesButton`).
+- "Começar" mostra "Carregando... Por favor, aguarde" e treina a rede. Quando o treino acaba, os
+  botões somem e a partida começa.
+- Sem nenhum exemplo gravado o treino não anda e o aviso de espera fica na tela (o erro só aparece
+  no console do navegador). É só gravar os exemplos e clicar em "Começar" de novo.
 
-### Match
+### Partida
 
-- It starts with the score at zero, the ship still in the middle, one meteor above the screen and 100 stars
+- Começa com o placar em zero, a nave parada no meio, um meteoro acima da tela e 100 estrelas
   (`changeState`).
-- Every 200 milliseconds the game asks the network which way to go (`updatePrediction`). The
-  answer is a number: close to -1 is left, close to 0 is still, close to 1 is right. If the
-  network fails, the last answer remains valid.
-- **Ship** (`Ship`, in `game/Objects.js`): on each frame it gains speed equal to the answer times 5 and
-  loses a quarter through friction. It moves at most 8 points per frame and does not leave the screen: it stops 50
-  points from each edge.
-- **Meteor** (`Meteor`): it spawns above the screen with a size from 50 to 120, falls 1 to 3 points per
-  frame and moves up to 3 to one of the sides. When it hits a side wall, it comes back.
-- **Points**: a meteor that leaves completely through the bottom of the screen is worth 1 point and goes back to the top with a new
-  size, place and speed. The score and the high score show above the screen. The high
-  score lasts while the page is open; on reload, it goes back to zero.
-- **Crash** (`collidesWith`): it happens when the distance between the center of the ship and that of the meteor,
-  squared, is less than (half the ship)² + (half the meteor)². In practice the two need to
-  overlap a little: a light touch does not count. After a crash, the match is over (`gameLoop`, in
+- A cada 200 milissegundos o jogo pergunta à rede para que lado ir (`updatePrediction`). A
+  resposta é um número: perto de -1 é esquerda, perto de 0 é parado, perto de 1 é direita. Se a
+  rede der erro, continua valendo a última resposta.
+- **Nave** (`Ship`, em `game/Objects.js`): a cada quadro ganha velocidade igual à resposta vezes 5 e
+  perde um quarto por atrito. Anda no máximo 8 pontos por quadro e não sai da tela: para a 50
+  pontos de cada borda.
+- **Meteoro** (`Meteor`): nasce acima da tela com tamanho de 50 a 120, desce de 1 a 3 pontos por
+  quadro e anda até 3 para um dos lados. Quando bate numa parede lateral, volta.
+- **Pontos**: o meteoro que some inteiro por baixo da tela vale 1 ponto e volta para cima com novo
+  tamanho, lugar e velocidade. O placar e a maior pontuação aparecem acima da tela. A maior
+  pontuação vale enquanto a página estiver aberta; ao recarregar, volta a zero.
+- **Batida** (`collidesWith`): acontece quando a distância entre o centro da nave e o do meteoro, ao
+  quadrado, é menor que (metade da nave)² + (metade do meteoro)². Na prática os dois precisam se
+  sobrepor um pouco: encostar de leve não conta. Bateu, acabou a partida (`gameLoop`, em
   `game/Game.js`).
-- **Difficulty**:
-  - From the 10th dodge on, the maximum speed of the meteor that comes back becomes 3 plus a tenth
-    of the score (4 with 10 points, 6 with 30), downwards and to the right. To the left the maximum
-    is still 3.
-  - One extra meteor comes in every 3600 frames (about 1 minute, counting from when the page
-    was opened) and, apart from that, each frame has a 1 in 10 thousand chance of bringing one more (`gameLoop`).
+- **Dificuldade**:
+  - A partir do 10º desvio, a velocidade máxima do meteoro que volta passa a ser 3 mais um décimo
+    do placar (4 com 10 pontos, 6 com 30), para baixo e para a direita. Para a esquerda o máximo
+    continua 3.
+  - Entra um meteoro a mais a cada 3600 quadros (cerca de 1 minuto, contando desde que a página
+    abriu) e, fora isso, cada quadro tem 1 chance em 10 mil de trazer mais um (`gameLoop`).
 
-### Game over
+### Fim de jogo
 
-- "VOCÊ PERDEU" (you lost) shows in the middle of the screen. The stars keep falling; the ship and the meteors stand
-  still (`gameOver`, in `game/GameOver.js`).
-- The space bar starts another match, without going through training: score at zero, ship in the middle and
-  a single meteor. The high score is kept (`keyPressed`).
-- Other keys do nothing, and the space bar only works at game over.
+- Aparece "VOCÊ PERDEU" no meio da tela. As estrelas continuam caindo; a nave e os meteoros ficam
+  parados (`gameOver`, em `game/GameOver.js`).
+- A barra de espaço começa outra partida, sem passar pelo treino: placar em zero, nave no meio e
+  um meteoro só. A maior pontuação continua guardada (`keyPressed`).
+- Outras teclas não fazem nada, e a barra de espaço só vale no fim de jogo.
 
-## Development
+## Desenvolvimento
 
-It needs Node 22 or newer.
+Precisa do Node 22 ou mais novo.
 
 ```bash
 npm install
-npm test               # tests and coverage
-npm run lint           # ESLint (lint:fix fixes what it can)
-npm run format:check   # Prettier (format applies it)
+npm test               # testes e cobertura
+npm run lint           # ESLint (lint:fix conserta o que der)
+npm run format:check   # Prettier (format aplica)
 ```
 
-The tests are in `tests/` and use Vitest and jsdom. They open `index.html`, load the five
-game files in the same order as the browser and replace p5 and ml5 with fake versions
-(`tests/support/`), so that they do not depend on a camera or the internet.
+Os testes ficam em `tests/` e usam Vitest e jsdom. Eles abrem o `index.html`, carregam os cinco
+arquivos do jogo na mesma ordem do navegador e trocam o p5 e o ml5 por versões de mentira
+(`tests/support/`), para não depender de câmera nem de internet.
 
-The command also measures the coverage of the five game files and fails if it is below 99%. The report is in `coverage/index.html`.
+O comando também mede a cobertura dos cinco arquivos do jogo e falha se ela ficar abaixo de 99%. O relatório fica em `coverage/index.html`.
 
-`package.json` exists only for the tests and the tools. To play, there is nothing to install. The organization of the
-code, the rules of the repository and the guides for AI agents are in [AGENTS.md](AGENTS.md).
+O `package.json` existe só para os testes e as ferramentas. Para jogar não precisa instalar nada. A organização do
+código, as regras do repositório e os guias para agentes de IA estão no [AGENTS.md](AGENTS.md).
 
-## How it was made
+## Como foi feito
 
-- [p5.js](https://p5js.org) 0.6.1 for the drawing and the camera
-- [ml5.js](https://ml5js.org) 0.x: MobileNet `featureExtractor` with regression, trained in the browser
+- [p5.js](https://p5js.org) 0.6.1 para o desenho e a câmera
+- [ml5.js](https://ml5js.org) 0.x: `featureExtractor` do MobileNet com regressão, treinado no navegador
 - Bootstrap 4
 
-The libraries are kept inside the repository (`js/`, `bootstrap4/`) and were left in their original
-versions on purpose: ml5 1.x removed `featureExtractor`, so updating would mean
-rewriting the intelligence part of the game.
+As bibliotecas ficam dentro do repositório (`js/`, `bootstrap4/`) e foram mantidas nas versões
+originais de propósito: o ml5 1.x removeu o `featureExtractor`, então atualizar significaria
+reescrever a parte de inteligência do jogo.
