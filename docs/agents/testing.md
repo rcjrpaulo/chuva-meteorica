@@ -24,7 +24,7 @@ page, with everything reset.
 ## Conventions
 
 - One file per subject: `training`, `game`, `gameOver`, `objects`, `page`.
-- The title states the rule in English, as in `README.md`. The text of the page is checked in Portuguese.
+- The title states in English a rule that `README.md` describes in Portuguese. The text of the page is checked in Portuguese.
 - The **order and the number of calls to `random`** are checked. Changing the order of the rolls changes the test.
 - A p5 function that is not simulated yet has to go into `fakeP5.js`.
 
