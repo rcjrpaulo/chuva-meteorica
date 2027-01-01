@@ -1,56 +1,56 @@
-# Arquitetura
+# Architecture
 
-O p5 em modo global chama três funções da página: `setup()` uma vez, `draw()` a cada quadro e `keyPressed()` a cada
-tecla. Tudo parte delas.
+p5 in global mode calls three functions of the page: `setup()` once, `draw()` on each frame and `keyPressed()` on each key.
+Everything starts from them.
 
 ```
-setup() ── câmera, rede e botões ── mudaEstado(0)
+setup() ── camera, network and buttons ── changeState(0)
 
-draw() ─┬─ estado 0 ── treinarRede()   mostra a câmera
-        ├─ estado 1 ── gameLoop()      partida
-        └─ estado 2 ── gameOver()      fim de jogo
+draw() ─┬─ state 0 ── trainNetwork()   shows the camera
+        ├─ state 1 ── gameLoop()       match
+        └─ state 2 ── gameOver()       game over
 
-a cada 200 ms ── atualizarPredicao() ── predicaoAtual ── Nave.atualizar()
+every 200 ms ── updatePrediction() ── currentPrediction ── Ship.update()
 ```
 
-## Um papel por arquivo
+## One role per file
 
-| Arquivo em `jogo/` | Papel |
+| File in `game/` | Role |
 | --- | --- |
-| `SetupDoJogo.js` | Variáveis do jogo, montagem da página, troca de estado (`mudaEstado`) e teclado |
-| `InteligenciaArtificialDoJogo.js` | Entrada: imagem da câmera no treino e pergunta à rede durante a partida |
-| `Objetos.js` | `Nave`, `Meteoro` e `Estrela`: cada um sabe se mover (`atualizar`) e se desenhar (`exibir`) |
-| `Jogo.js` | O que acontece num quadro da partida: mover, desenhar, bater, trazer meteoro novo |
-| `FimDeJogo.js` | A tela de fim |
+| `GameSetup.js` | Game variables, page setup, state changes (`changeState`) and keyboard |
+| `GameAI.js` | Input: camera image during training and question to the network during the match |
+| `Objects.js` | `Ship`, `Meteor` and `Star`: each one knows how to move (`update`) and how to draw itself (`display`) |
+| `Game.js` | What happens in one frame of the match: move, draw, crash, bring a new meteor |
+| `GameOver.js` | The game over screen |
 
-## Estado
+## State
 
-São scripts clássicos: `let`, classes e funções do topo de um arquivo ficam visíveis nos outros. O estado
-(`gameState`, `predicaoAtual`, `numDesvios`, `nave`, `meteoros`...) é declarado **só** em `SetupDoJogo.js`.
+They are classic scripts: `let`, classes and functions at the top of a file are visible in the others. The state
+(`gameState`, `currentPrediction`, `dodgeCount`, `ship`, `meteors`...) is declared **only** in `GameSetup.js`.
 
-- Troque de estado **só por `mudaEstado`**: ela também zera a partida, mostra ou esconde os botões e muda o aviso.
-- A rede só escreve em `predicaoAtual`, e a nave só lê dali. Para controlar a nave de outro jeito (teclado, por
-  exemplo), basta escrever o mesmo número, de -1 a 1.
-- Se a rede der erro, `atualizarPredicao` mantém o último valor. Sem isso a posição viraria `NaN` e a nave sumiria.
+- Change the state **only through `changeState`**: it also resets the match, shows or hides the buttons and changes the notice.
+- The network only writes to `currentPrediction`, and the ship only reads from it. To control the ship in another way (keyboard,
+  for example), just write the same number, from -1 to 1.
+- If the network fails, `updatePrediction` keeps the last value. Without that the position would become `NaN` and the ship would
+  disappear.
 
-## Onde colocar código novo
+## Where to put new code
 
-- Objeto que aparece na tela: classe em `Objetos.js`, com `exibir` e `atualizar`, criada em `mudaEstado` e chamada em
+- An object that shows on the screen: class in `Objects.js`, with `display` and `update`, created in `changeState` and called in
   `gameLoop`.
-- Regra de um quadro da partida: `Jogo.js`. Regra de um objeto só: método dele, como `Meteoro.contarDesvio`.
-- Estado novo: um número em `gameState`, um ramo em `draw` e um em `mudaEstado`.
-- Arquivo novo: `<script>` no `index.html`, na ordem certa, e a lista em `testes/pagina.test.js`.
+- A rule of one frame of the match: `Game.js`. A rule of a single object: a method of it, like `Meteor.countDodge`.
+- A new state: a number in `gameState`, a branch in `draw` and one in `changeState`.
+- A new file: `<script>` in `index.html`, in the right order, and the list in `tests/page.test.js`.
 
-## Decisões
+## Decisions
 
-- **Sem módulos.** `import` pediria o p5 em modo de instância e mudaria todo o código, sem ganho para um jogo deste
-  tamanho.
-- **Bibliotecas dentro do repositório**, para o jogo de 2019 continuar abrindo igual. O modelo do MobileNet, porém, é
-  baixado da internet pelo ml5.
+- **No modules.** `import` would require p5 in instance mode and change all the code, with no gain for a game of this size.
+- **Libraries inside the repository**, so that the 2019 game keeps opening the same way. The MobileNet model, however, is
+  downloaded from the internet by ml5.
 
-## Referências
+## References
 
-- [Organizing Code with Functions](https://p5js.org/tutorials/organizing-code-with-functions/), p5.js: função própria
-  no lugar de bloco repetido
-- [How to Optimize Your Sketches](https://p5js.org/tutorials/how-to-optimize-your-sketches/), p5.js: preparar no
-  `setup`, deixar o `draw` leve
+- [Organizing Code with Functions](https://p5js.org/tutorials/organizing-code-with-functions/), p5.js: a function of its own
+  instead of a repeated block
+- [How to Optimize Your Sketches](https://p5js.org/tutorials/how-to-optimize-your-sketches/), p5.js: prepare in `setup`, keep
+  `draw` light

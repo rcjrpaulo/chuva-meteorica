@@ -1,34 +1,34 @@
-# Testes
+# Tests
 
-`npm test` roda o Vitest e mede a cobertura dos arquivos de `jogo/`, com mínimo de 99% em linhas, funções, desvios e
-instruções (`vitest.config.mjs`).
+`npm test` runs Vitest and measures the coverage of the files in `game/`, with a minimum of 99% in lines, functions, branches
+and statements (`vitest.config.mjs`).
 
-## Como funciona
+## How it works
 
-`testes/apoio/abrirJogo.js` lê o `index.html` de verdade, pega os `<script>` do jogo na ordem da página e roda cada um
-como script comum numa página do jsdom. No lugar do p5 e do ml5 entram `p5Falso.js` e `ml5Falso.js`. Cada chamada abre
-uma página nova, com tudo zerado.
+`tests/support/openGame.js` reads the real `index.html`, takes the `<script>` tags of the game in the order of the page and runs
+each one as a plain script in a jsdom page. `fakeP5.js` and `fakeMl5.js` take the place of p5 and ml5. Each call opens a new
+page, with everything reset.
 
-| Função | Para quê |
+| Function | What for |
 | --- | --- |
-| `abrirJogo()` | Página carregada, antes do `setup()` |
-| `abrirNoTreino()` | Depois do `setup()` |
-| `abrirNaPartida()` | Treino terminado, partida começando |
-| `jogo.quadro()`, `jogo.quadros(n)` | Passa quadros |
-| `jogo.clicar(texto)`, `jogo.apertar(tecla)` | Ações da pessoa |
-| `jogo.avisarTreino(perda)`, `jogo.responderPredicao(erro, valor)` | Respostas da rede; `null` encerra o treino |
-| `jogo.ler(codigo)`, `jogo.definir(nome, valor)` | Lê ou muda variável da página |
-| `jogo.sorteio.proximos = [...]` | Próximos sorteios, de 0 a 1; sem isso, sai sempre o meio do intervalo |
-| `jogo.desenhos` | Tudo que foi mandado desenhar, em ordem |
+| `openGame()` | Page loaded, before `setup()` |
+| `openInTraining()` | After `setup()` |
+| `openInMatch()` | Training finished, match starting |
+| `game.frame()`, `game.frames(n)` | Advances frames |
+| `game.click(label)`, `game.press(key)` | Actions of the player |
+| `game.reportTraining(loss)`, `game.answerPrediction(error, value)` | Answers of the network; `null` ends the training |
+| `game.read(code)`, `game.set(name, value)` | Reads or changes a variable of the page |
+| `game.rolls.next = [...]` | Next random rolls, from 0 to 1; without it, it is always the middle of the range |
+| `game.drawings` | Everything that was told to be drawn, in order |
 
-## Convenções
+## Conventions
 
-- Um arquivo por assunto: `treino`, `jogo`, `fimDeJogo`, `objetos`, `pagina`.
-- O título diz a regra em português, como no `README.md`.
-- A **ordem e a quantidade de chamadas a `random`** são verificadas. Mudar a ordem dos sorteios muda o teste.
-- Função do p5 que ainda não é simulada precisa entrar em `p5Falso.js`.
+- One file per subject: `training`, `game`, `gameOver`, `objects`, `page`.
+- The title states the rule in English, as in `README.md`. The text of the page is checked in Portuguese.
+- The **order and the number of calls to `random`** are checked. Changing the order of the rolls changes the test.
+- A p5 function that is not simulated yet has to go into `fakeP5.js`.
 
-## O que os testes não veem
+## What the tests do not see
 
-Câmera, MobileNet e desenho de verdade. Para isso, abra o jogo no Chrome. Sem webcam, as opções
-`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` dão uma câmera de teste.
+Camera, MobileNet and real drawing. For that, open the game in Chrome. Without a webcam, the options
+`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` provide a test camera.
