@@ -1,4 +1,4 @@
-# Só as ferramentas e as actions. As bibliotecas do jogo ficam em js/ e bootstrap4/, fora do npm.
+# Only the tools and the actions. The game libraries are in js/ and bootstrap4/, outside npm.
 version: 2
 updates:
   - package-ecosystem: npm
