@@ -120,3 +120,7 @@ código, as regras do repositório e os guias para agentes de IA estão no [AGEN
 As bibliotecas ficam dentro do repositório (`js/`, `bootstrap4/`) e foram mantidas nas versões
 originais de propósito: o ml5 1.x removeu o `featureExtractor`, então atualizar significaria
 reescrever a parte de inteligência do jogo.
+
+## Licença
+
+[MIT](LICENSE). As bibliotecas incluídas no repositório (Bootstrap, jQuery, Popper, p5 e ml5) seguem as licenças dos seus autores.
