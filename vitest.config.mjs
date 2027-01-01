@@ -2,14 +2,14 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // Cada teste monta a própria página com o jsdom (testes/apoio/abrirJogo.js).
+    // Each test builds its own page with jsdom (tests/support/openGame.js).
     environment: 'node',
-    include: ['testes/**/*.test.js'],
+    include: ['tests/**/*.test.js'],
     coverage: {
       provider: 'v8',
-      // Só os cinco arquivos do jogo. As bibliotecas de js/ e bootstrap4/ ficam de fora.
-      include: ['jogo/*.js'],
-      // A tabela mostra os cinco arquivos mesmo quando todos estão em 100%.
+      // Only the five game files. The libraries in js/ and bootstrap4/ are left out.
+      include: ['game/*.js'],
+      // The table shows the five files even when all of them are at 100%.
       reporter: [['text', { skipFull: false }], 'html'],
       reportsDirectory: 'coverage',
       thresholds: {

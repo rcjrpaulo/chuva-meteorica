@@ -1,14 +1,14 @@
 function gameOver() {
   background(0);
 
-  desenharEstrelas();
+  drawStars();
 
-  // Desenha nave
-  nave.exibir();
+  // Draws the ship
+  ship.display();
 
-  // Desenha meteoros
-  meteoros.forEach(meteoro => {
-    meteoro.exibir();
+  // Draws the meteors
+  meteors.forEach(meteor => {
+    meteor.display();
   });
 
   textAlign(CENTER);

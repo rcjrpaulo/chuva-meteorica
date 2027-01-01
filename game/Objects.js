@@ -1,4 +1,4 @@
-class Nave {
+class Ship {
   constructor() {
     this.position = width / 2;
     this.velocity = 0;
@@ -8,7 +8,7 @@ class Nave {
     this.speed = 5;
   }
 
-  exibir() {
+  display() {
     stroke(20);
     strokeWeight(4);
     fill(255, 255, 255);
@@ -22,78 +22,78 @@ class Nave {
     // ellipse(this.position - this.size * 0.2, height - this.size * 1.2, this.size * 0.2);
   }
 
-  atualizar() {
+  update() {
     this.position += this.velocity;
     this.position = constrain(this.position, this.size, width - this.size);
-    this.velocity += predicaoAtual * this.speed;
+    this.velocity += currentPrediction * this.speed;
     this.velocity *= this.friction;
     this.velocity = constrain(this.velocity, -this.maxVelocity, this.maxVelocity);
   }
 }
 
-class Meteoro {
+class Meteor {
   constructor() {
-    this.nascer();
+    this.spawn();
   }
 
-  nascer() {
+  spawn() {
     this.size = random(50, 120);
     this.position = createVector(random(this.size / 2, width - this.size / 2), -this.size);
     this.velocity = createVector(random(-3, 3), random(1, 3));
   }
 
-  exibir() {
+  display() {
     fill(180, 180, 180);
     stroke(120, 120, 120);
     strokeWeight(10);
     ellipse(this.position.x, this.position.y, this.size);
   }
 
-  atualizar() {
+  update() {
     this.position.add(this.velocity);
     if (this.position.x < this.size / 2 || this.position.x > width - this.size / 2) {
       this.velocity.x *= -1;
     }
     if (this.position.y > height + this.size) {
-      this.contarDesvio();
-      this.nascer();
-      // Aqui incrementa a velocidade máxima final do meteoro conforme vai passando por meteoros
-      if (numDesvios > 9) {
-        const velocidadeMaxima = 3 + numDesvios / 10;
-        this.velocity = createVector(random(-3, velocidadeMaxima), random(1, velocidadeMaxima));
+      this.countDodge();
+      this.spawn();
+      // Here the final maximum speed of the meteor grows as meteors are dodged
+      if (dodgeCount > 9) {
+        const maxSpeed = 3 + dodgeCount / 10;
+        this.velocity = createVector(random(-3, maxSpeed), random(1, maxSpeed));
       }
     }
   }
 
-  contarDesvio() {
-    numDesvios += 1;
-    if (numDesvios > maiorPontuacao) {
-      maiorPontuacao = numDesvios;
+  countDodge() {
+    dodgeCount += 1;
+    if (dodgeCount > highScore) {
+      highScore = dodgeCount;
     }
-    select('#info').html(numDesvios + ' meteoros desviados. Maior pontuação: ' + maiorPontuacao);
+    select('#info').html(dodgeCount + ' meteoros desviados. Maior pontuação: ' + highScore);
   }
 
-  colidiu(nave) {
-    const d2 = sq(nave.position - this.position.x) + sq(height - nave.size - this.position.y);
-    const threshold = sq(nave.size * 0.5) + sq(this.size * 0.5);
+  collidesWith(ship) {
+    const d2 = sq(ship.position - this.position.x) + sq(height - ship.size - this.position.y);
+    const threshold = sq(ship.size * 0.5) + sq(this.size * 0.5);
     return d2 < threshold;
   }
 }
 
-class Estrela {
+class Star {
   constructor() {
     this.position = createVector(random(width), random(height));
     this.velocity = random(1, 5);
     this.color = random(50, 255);
   }
 
-  exibir() {
+  display() {
     stroke(this.color, this.color, 255);
     strokeWeight(1);
     point(this.position.x, this.position.y);
   }
 
-  atualizar() {
+  update() {
     this.position.y += this.velocity;
     if (this.position.y > height) {
       this.position = createVector(random(width), 0);
@@ -103,16 +103,16 @@ class Estrela {
   }
 }
 
-function criarEstrelas() {
-  estrelas = [];
+function createStars() {
+  stars = [];
   for (let i = 0; i < 100; i++) {
-    estrelas.push(new Estrela());
+    stars.push(new Star());
   }
 }
 
-function desenharEstrelas() {
-  estrelas.forEach(estrela => {
-    estrela.exibir();
-    estrela.atualizar();
+function drawStars() {
+  stars.forEach(star => {
+    star.display();
+    star.update();
   });
 }

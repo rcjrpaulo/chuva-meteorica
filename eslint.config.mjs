@@ -1,28 +1,28 @@
-// Dois mundos: jogo/ são scripts clássicos do navegador, que dividem variáveis globais; o resto é módulo do Node.
+// Two worlds: game/ has classic browser scripts, which share global variables; the rest are Node modules.
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
-const somenteLeitura = nomes => Object.fromEntries(nomes.map(nome => [nome, 'readonly']));
-const estado = nomes => Object.fromEntries(nomes.map(nome => [nome, 'writable']));
+const readOnly = names => Object.fromEntries(names.map(name => [name, 'readonly']));
+const writable = names => Object.fromEntries(names.map(name => [name, 'writable']));
 
-// Do p5 e do ml5, só o que o jogo usa. Função nova do p5 entra aqui.
-const bibliotecas = somenteLeitura([
+// From p5 and ml5, only what the game uses. A new p5 function goes in here.
+const libraries = readOnly([
   ...['VIDEO', 'CENTER', 'width', 'height', 'key', 'frameCount', 'ml5'],
   ...['createCanvas', 'createCapture', 'createButton', 'createVector', 'select'],
   ...['background', 'stroke', 'strokeWeight', 'noStroke', 'fill', 'ellipse', 'point', 'image'],
   ...['text', 'textAlign', 'textSize', 'translate', 'scale', 'random', 'constrain', 'sq'],
 ]);
 
-// Declarados num arquivo de jogo/ e usados em outro.
-const compartilhados = {
-  ...somenteLeitura(['mudaEstado', 'treinarRede', 'atualizarPredicao', 'gameLoop', 'gameOver']),
-  ...somenteLeitura(['Nave', 'Meteoro', 'criarEstrelas', 'desenharEstrelas']),
-  ...estado(['video', 'regressor', 'predicaoAtual', 'numDesvios', 'maiorPontuacao', 'nave', 'meteoros', 'estrelas']),
+// Declared in one file of game/ and used in another.
+const shared = {
+  ...readOnly(['changeState', 'trainNetwork', 'updatePrediction', 'gameLoop', 'gameOver']),
+  ...readOnly(['Ship', 'Meteor', 'createStars', 'drawStars']),
+  ...writable(['video', 'regressor', 'currentPrediction', 'dodgeCount', 'highScore', 'ship', 'meteors', 'stars']),
 };
 
 export default [
-  // js/ e bootstrap4/ são bibliotecas de terceiros.
+  // js/ and bootstrap4/ are third-party libraries.
   { ignores: ['js/**', 'bootstrap4/**', 'coverage/**', 'node_modules/**'] },
   js.configs.recommended,
   {
@@ -43,17 +43,17 @@ export default [
     },
   },
   {
-    files: ['jogo/**/*.js'],
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...bibliotecas, ...compartilhados } },
+    files: ['game/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...libraries, ...shared } },
     rules: {
-      // O que fica no topo do arquivo é usado pelos outros arquivos ou pelo p5 (setup, draw, keyPressed).
+      // What sits at the top of a file is used by the other files or by p5 (setup, draw, keyPressed).
       'no-unused-vars': ['error', { vars: 'local', argsIgnorePattern: '^_' }],
-      // O arquivo que declara um nome compartilhado não está redeclarando nada.
+      // The file that declares a shared name is not redeclaring anything.
       'no-redeclare': ['error', { builtinGlobals: false }],
     },
   },
   {
-    files: ['testes/**'],
+    files: ['tests/**'],
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' },
   },
   prettier,

@@ -2,7 +2,7 @@
   "name": "chuva-meteorica",
   "version": "1.0.0",
   "private": true,
-  "description": "Só para os testes e as ferramentas: o jogo roda direto no navegador, sem instalar nada.",
+  "description": "Only for the tests and the tools: the game runs straight in the browser, with nothing to install.",
   "engines": {
     "node": ">=22"
   },
